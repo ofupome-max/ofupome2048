@@ -99,7 +99,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.2 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.2.1 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -250,7 +250,7 @@ function tryMerges(){
       const a=bodies[i], b=bodies[j];
       if(a.level !== b.level) continue;
       if(now()-a.born < 90 || now()-b.born < 90) continue;
-      const dx=b.x-a.x, dy=b.y-a.y, min=(a.r+b.r)*.99;
+      const dx=b.x-a.x, dy=b.y-a.y, min=(a.r+b.r)*1.02;
       if(dx*dx+dy*dy <= min*min){
         removed.add(i); removed.add(j);
         const pair=[a,b];
@@ -281,6 +281,21 @@ function physics(dt){
       b.va += b.vx*.0015;
     }
     if(b.y < b.r+2){ b.y=b.r+2; b.vy=Math.max(0,b.vy); }
+  }
+  // Same-level taiyaki gently pull toward each other so merges feel fair.
+  for(let i=0;i<bodies.length;i++){
+    for(let j=i+1;j<bodies.length;j++){
+      const a=bodies[i], b=bodies[j];
+      if(a.level!==b.level) continue;
+      const dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy), min=a.r+b.r;
+      if(dist>min && dist<min*1.55){
+        const pull=340*(1-(dist-min)/(min*.55))*dt;
+        const nx=dx/dist, ny=dy/dist;
+        const ma=a.r*a.r, mb=b.r*b.r, total=ma+mb;
+        a.vx+=nx*pull*(mb/total)*2; a.vy+=ny*pull*(mb/total)*2;
+        b.vx-=nx*pull*(ma/total)*2; b.vy-=ny*pull*(ma/total)*2;
+      }
+    }
   }
   for(let pass=0;pass<3;pass++){
     for(let i=0;i<bodies.length;i++){
@@ -396,7 +411,18 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(x,DROP_Y+lv.r+5); ctx.lineTo(x,H-18); ctx.stroke(); ctx.setLineDash([]);
     drawTaiyaki(x,DROP_Y,lv.r,current,Math.sin(now()/450)*.06);
   }
-  for(const b of bodies) drawTaiyaki(b.x,b.y,b.r,b.level,b.angle);
+  for(const b of bodies){
+    const partner=bodies.some(o=>o!==b && o.level===b.level &&
+      Math.hypot(o.x-b.x,o.y-b.y)<(o.r+b.r)*1.35);
+    if(partner){
+      ctx.save();
+      ctx.strokeStyle='#e8a33d'; ctx.lineWidth=3;
+      ctx.globalAlpha=.55+.3*Math.sin(now()/160);
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r+3,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+    drawTaiyaki(b.x,b.y,b.r,b.level,b.angle);
+  }
   for(const p of particles){
     ctx.globalAlpha=clamp(p.life/p.max,0,1);
     ctx.fillStyle=p.color;
