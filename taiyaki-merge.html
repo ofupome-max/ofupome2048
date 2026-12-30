@@ -99,7 +99,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.2.1 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.2.2 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -351,34 +351,34 @@ function drawTaiyaki(x,y,r,level,angle,alpha=1){
   ctx.lineWidth=Math.max(2,r*.055); ctx.strokeStyle=lv.dark; ctx.fillStyle=lv.body;
   // tail
   ctx.beginPath();
-  ctx.moveTo(-r*.58,-r*.12);
-  ctx.lineTo(-r*.94,-r*.44);
-  ctx.quadraticCurveTo(-r*.84,0,-r*.94,r*.44);
-  ctx.lineTo(-r*.58,r*.12);
+  ctx.moveTo(-r*.62,-r*.14);
+  ctx.lineTo(-r*.99,-r*.5);
+  ctx.quadraticCurveTo(-r*.86,0,-r*.99,r*.5);
+  ctx.lineTo(-r*.62,r*.14);
   ctx.closePath(); ctx.fill(); ctx.stroke();
   // body
   ctx.beginPath();
-  ctx.ellipse(r*.08,0,r*.82,r*.68,0,0,Math.PI*2);
+  ctx.ellipse(r*.04,0,r*.88,r*.86,0,0,Math.PI*2);
   ctx.fill(); ctx.stroke();
   // fin
   ctx.beginPath();
-  ctx.ellipse(-r*.05,r*.34,r*.34,r*.18,-.45,0,Math.PI*2);
+  ctx.ellipse(-r*.02,r*.4,r*.32,r*.16,-.45,0,Math.PI*2);
   ctx.fillStyle='#ffffff55'; ctx.fill(); ctx.stroke();
   // scales
   ctx.strokeStyle=lv.dark+'99'; ctx.lineWidth=Math.max(1.2,r*.035);
   for(const sx of [-.38,-.12,.14]){
     ctx.beginPath();
-    ctx.arc(r*sx,0,r*.28,-1.05,1.05);
+    ctx.arc(r*sx,0,r*.36,-1.05,1.05);
     ctx.stroke();
   }
   // eye and mouth
   ctx.fillStyle='#52382b';
-  ctx.beginPath(); ctx.arc(r*.48,-r*.18,Math.max(2,r*.055),0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(r*.52,-r*.24,Math.max(2,r*.055),0,Math.PI*2); ctx.fill();
   ctx.strokeStyle='#52382b'; ctx.lineWidth=Math.max(1.5,r*.04); ctx.lineCap='round';
-  ctx.beginPath(); ctx.arc(r*.67,r*.08,r*.13,2.5,4.1); ctx.stroke();
+  ctx.beginPath(); ctx.arc(r*.72,r*.06,r*.14,2.5,4.1); ctx.stroke();
   // cheek
   ctx.fillStyle='#f2a0a766';
-  ctx.beginPath(); ctx.ellipse(r*.38,r*.16,r*.16,r*.09,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(r*.42,r*.2,r*.17,r*.1,0,0,Math.PI*2); ctx.fill();
   if(level===LEVELS.length-1){
     ctx.fillStyle='#8a5a35';
     ctx.beginPath(); ctx.ellipse(-r*.18,r*.02,r*.17,r*.21,0,0,Math.PI*2); ctx.fill();
@@ -411,18 +411,7 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(x,DROP_Y+lv.r+5); ctx.lineTo(x,H-18); ctx.stroke(); ctx.setLineDash([]);
     drawTaiyaki(x,DROP_Y,lv.r,current,Math.sin(now()/450)*.06);
   }
-  for(const b of bodies){
-    const partner=bodies.some(o=>o!==b && o.level===b.level &&
-      Math.hypot(o.x-b.x,o.y-b.y)<(o.r+b.r)*1.35);
-    if(partner){
-      ctx.save();
-      ctx.strokeStyle='#e8a33d'; ctx.lineWidth=3;
-      ctx.globalAlpha=.55+.3*Math.sin(now()/160);
-      ctx.beginPath(); ctx.arc(b.x,b.y,b.r+3,0,Math.PI*2); ctx.stroke();
-      ctx.restore();
-    }
-    drawTaiyaki(b.x,b.y,b.r,b.level,b.angle);
-  }
+  for(const b of bodies) drawTaiyaki(b.x,b.y,b.r,b.level,b.angle);
   for(const p of particles){
     ctx.globalAlpha=clamp(p.life/p.max,0,1);
     ctx.fillStyle=p.color;
