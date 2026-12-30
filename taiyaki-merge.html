@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7eee1">
+<meta name="description" content="たい焼きを落として合体させる、おふポメのゆるいマージゲーム。">
+<title>おふポメ たい焼きマージ</title>
+<style>
+:root{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  color:#52382b;background:#f7eee1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;overscroll-behavior:none}
+body{
+  background:
+    radial-gradient(circle at 15% 8%,#fff8 0 70px,transparent 71px),
+    radial-gradient(circle at 88% 18%,#ffd9a866 0 90px,transparent 91px),
+    linear-gradient(180deg,#fff7e8,#f7eee1 55%,#efdcc4);
+}
+button{font:inherit;cursor:pointer;color:inherit}
+main{
+  width:min(100%,520px);height:100dvh;min-height:560px;margin:auto;
+  padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:7px;overflow:hidden;
+}
+.top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:5px;flex:none}
+h1{text-align:center;font-size:clamp(20px,5.8vw,31px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
+.round-btn{border:0;border-radius:50%;background:#ffffffe8;width:44px;height:44px;font-size:22px;display:grid;place-items:center;box-shadow:0 1px 5px #6b4a2b25}
+.hud{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;flex:none}
+.card{background:#ffffffb8;border-radius:12px;min-height:52px;text-align:center;padding:5px 4px;color:#73513d;font-size:11px;font-weight:800}
+.card b{display:block;font-size:clamp(18px,4.6vw,26px);line-height:1.15;color:#52382b}
+.next-name{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px!important}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #8a5a35;display:inline-block;flex:none}
+.stage{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center}
+canvas{
+  width:min(100%,calc((100dvh - 245px)*.65625),420px);height:auto;aspect-ratio:420/640;
+  max-height:100%;border-radius:18px;background:#fffaf0cc;
+  box-shadow:inset 0 0 0 3px #8c6b52,0 8px 24px #6b4a2b22;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.overlay{
+  position:absolute;inset:0;margin:auto;width:min(88%,360px);height:max-content;top:34%;
+  background:#fff8edf2;border:2px solid #d8b98f;border-radius:18px;padding:20px;
+  text-align:center;box-shadow:0 12px 32px #52382b33;display:none;z-index:3;
+}
+.overlay.show{display:block}
+.overlay strong{font-size:26px;display:block;margin-bottom:8px}
+.overlay p{margin:6px 0 14px;line-height:1.6}
+.primary{border:0;border-radius:11px;background:#a8876e;color:#fff;font-weight:800;padding:11px 22px}
+.bottom{display:flex;align-items:stretch;gap:8px;flex:none}
+.msg{flex:1;background:#f5eddcdb;border:1px solid #8c6b5273;border-radius:12px;padding:8px 10px;font-size:clamp(12px,3.4vw,15px);font-weight:700;text-align:center;display:grid;place-items:center;line-height:1.45}
+.undo{border:0;border-radius:11px;background:#a8876e;color:#fff;font-size:13px;font-weight:800;padding:8px 14px;flex:none}
+.undo:disabled{opacity:.45;cursor:default}
+.evolution{display:flex;align-items:center;justify-content:center;gap:3px;flex:none;font-size:10px;color:#73513d;font-weight:700;white-space:nowrap;overflow:hidden}
+.evolution i{border:1.5px solid #8a5a35;border-radius:50%;display:inline-block;flex:none}
+.footer{text-align:center;font-size:10px;color:#73513d;flex:none}
+.dialog{border:0;border-radius:16px;padding:22px;background:#fff8ed;color:#52382b;max-width:min(90vw,400px)}
+.dialog::backdrop{background:#0008}
+.dialog form{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dialog button{border:0;border-radius:10px;background:#a8876e;color:#fff;font-size:14px;font-weight:700;padding:10px 16px}
+.dialog .cancel{background:#d6c4b1;color:#554639}
+@media(max-height:680px){
+  main{min-height:520px;gap:5px}
+  .card{min-height:44px}
+  canvas{width:min(100%,calc((100dvh - 220px)*.65625),420px)}
+  .evolution{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <button class="round-btn" id="new" aria-label="新しいゲーム" title="新しいゲーム">↻</button>
+    <h1>たい焼きマージ</h1>
+    <button class="round-btn" id="sound" aria-label="音をオンにする" title="音 ON/OFF">♩̸</button>
+  </header>
+
+  <section class="hud" aria-label="スコア">
+    <div class="card">SCORE<b id="score">0</b></div>
+    <div class="card">BEST<b id="best">0</b></div>
+    <div class="card">つぎ<b class="next-name"><span class="dot" id="nextDot"></span><span id="nextName">ミニ</span></b></div>
+  </section>
+
+  <section class="stage">
+    <canvas id="game" width="420" height="640" aria-label="たい焼きマージのゲーム画面。左右に動かして離すとたい焼きが落ちます。"></canvas>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overTitle">
+      <strong id="overTitle">おなかいっぱい</strong>
+      <p id="overText">きょうは、ここまで。</p>
+      <button class="primary" id="again">もう一度</button>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="msg" id="msg" aria-live="polite">左右に動かして、離すと落ちるよ。</div>
+    <button class="undo" id="undo" disabled>↶ 1手戻す</button>
+  </section>
+
+  <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.1 試作　© OfuPome</div>
+</main>
+
+<dialog class="dialog" id="newDialog">
+  <strong>新しいゲーム</strong>
+  <p>現在のゲームを最初からやり直す？</p>
+  <form method="dialog">
+    <button class="cancel" value="cancel">キャンセル</button>
+    <button value="confirm">やり直す</button>
+  </form>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+const W = 420, H = 640, WALL = 10, FLOOR = H - 10, LINE_Y = 112, DROP_Y = 66;
+const LEVELS = [
+  {name:'ひとくち', r:17,  body:'#ffe3ae', dark:'#b97a3c', score:10},
+  {name:'ミニ',     r:23,  body:'#ffd18a', dark:'#a9652e', score:30},
+  {name:'あんこ',   r:31,  body:'#f4ad62', dark:'#8f4f27', score:60},
+  {name:'カスタード',r:40, body:'#f7c948', dark:'#9a641f', score:100},
+  {name:'抹茶',     r:51,  body:'#a9bd72', dark:'#5f7139', score:150},
+  {name:'いちご',   r:64,  body:'#f2a0a7', dark:'#a64d5b', score:210},
+  {name:'チョコ',   r:79,  body:'#9a6748', dark:'#5b3825', score:280},
+  {name:'特製',     r:96,  body:'#e88b4a', dark:'#8f4a20', score:360},
+  {name:'おふポメ', r:116, body:'#fff0d2', dark:'#8a5a35', score:500},
+];
+const MESSAGES = [
+  'きょうも、おふ。',
+  'ゆっくり、いこう。',
+  '焼きたて、いいね。',
+  'がんばりすぎなくて、いいんじゃない？',
+  'もう一個、いけるかな。',
+];
+const $ = id => document.getElementById(id);
+const canvas = $('game'), ctx = canvas.getContext('2d');
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} },
+};
+
+let bodies = [], particles = [], score = 0, best = Number(store.get('taiyaki-merge-best')) || 0;
+let current = pickLevel(), next = pickLevel(), aimX = W / 2;
+let canDropAt = 0, over = false, overTimer = 0, chain = 0, lastMergeAt = -9999;
+let previous = null, sound = store.get('taiyaki-merge-sound') === 'true', audio = null;
+let dragging = false, messageIndex = 0;
+
+function pickLevel(){
+  const n = Math.random();
+  return n < .45 ? 0 : n < .80 ? 1 : 2;
+}
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+function now(){ return performance.now(); }
+function setMessage(text){ $('msg').textContent = text; }
+function updateHud(){
+  $('score').textContent = score;
+  $('best').textContent = best;
+  $('nextName').textContent = LEVELS[next].name;
+  $('nextDot').style.background = LEVELS[next].body;
+  $('undo').disabled = !previous || over;
+}
+function soundUI(){
+  $('sound').textContent = sound ? '♫' : '♩̸';
+  $('sound').setAttribute('aria-label', sound ? '音をオフにする' : '音をオンにする');
+  $('sound').title = sound ? '音 ON' : '音 OFF';
+}
+function tone(freq,duration=.09,volume=.035,type='sine'){
+  if(!sound) return;
+  try{
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if(audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq,audio.currentTime);
+    o.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.72),audio.currentTime+duration);
+    g.gain.setValueAtTime(volume,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime+duration);
+  }catch{}
+}
+function snapshot(){
+  return {
+    bodies:bodies.map(b => ({...b})), score, current, next, chain, lastMergeAt,
+  };
+}
+function restore(s){
+  bodies = s.bodies.map(b => ({...b}));
+  score = s.score; current = s.current; next = s.next;
+  chain = s.chain; lastMergeAt = s.lastMergeAt;
+  particles = []; over = false; overTimer = 0; canDropAt = 0;
+  $('overlay').classList.remove('show');
+  updateHud();
+}
+function drop(){
+  if(over || now() < canDropAt) return;
+  previous = snapshot();
+  const lv = LEVELS[current];
+  bodies.push({
+    x:clamp(aimX,WALL+lv.r,W-WALL-lv.r), y:DROP_Y,
+    vx:0, vy:30, r:lv.r, level:current,
+    angle:(Math.random()-.5)*.25, va:0, born:now(),
+  });
+  current = next; next = pickLevel();
+  canDropAt = now() + 520;
+  tone(330,.06,.02,'triangle');
+  updateHud();
+}
+function burst(x,y,color,count=14){
+  for(let i=0;i<count;i++){
+    const a = Math.random()*Math.PI*2, s = 45+Math.random()*130;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-55,life:.55+Math.random()*.35,max:.9,r:2+Math.random()*3.5,color});
+  }
+}
+function mergePair(a,b){
+  const level = a.level + 1;
+  const x = (a.x+b.x)/2, y = (a.y+b.y)/2;
+  chain = now()-lastMergeAt < 1300 ? chain+1 : 1;
+  lastMergeAt = now();
+  if(level >= LEVELS.length){
+    const gained = 1000 * chain;
+    score += gained;
+    burst(x,y,'#f7c948',34);
+    setMessage(`おふポメたい焼き同士が合体！ +${gained}`);
+    tone(880,.22,.05,'triangle');
+  }else{
+    const lv = LEVELS[level];
+    bodies.push({
+      x:clamp(x,WALL+lv.r,W-WALL-lv.r), y:clamp(y,lv.r+4,FLOOR-lv.r),
+      vx:(a.vx+b.vx)/2, vy:Math.min((a.vy+b.vy)/2,-35),
+      r:lv.r, level, angle:(a.angle+b.angle)/2, va:(a.va+b.va)/2,
+      born:now(),
+    });
+    const gained = lv.score * chain;
+    score += gained;
+    burst(x,y,lv.body,12+level*2);
+    setMessage(chain > 1 ? `${chain}連鎖！ ${lv.name}たい焼き +${gained}` : `${lv.name}たい焼きができた。 +${gained}`);
+    tone(420+level*65,.11,.04,'triangle');
+  }
+  if(score > best){ best = score; store.set('taiyaki-merge-best',String(best)); }
+  updateHud();
+}
+function tryMerges(){
+  const removed = new Set();
+  for(let i=0;i<bodies.length;i++){
+    if(removed.has(i)) continue;
+    for(let j=i+1;j<bodies.length;j++){
+      if(removed.has(j)) continue;
+      const a=bodies[i], b=bodies[j];
+      if(a.level !== b.level) continue;
+      if(now()-a.born < 90 || now()-b.born < 90) continue;
+      const dx=b.x-a.x, dy=b.y-a.y, min=(a.r+b.r)*1.015;
+      if(dx*dx+dy*dy <= min*min){
+        removed.add(i); removed.add(j);
+        const pair=[a,b];
+        bodies = bodies.filter((_,k)=>!removed.has(k));
+        mergePair(pair[0],pair[1]);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function physics(dt){
+  const gravity = 1550;
+  for(const b of bodies){
+    b.vy += gravity*dt;
+    b.vx *= Math.pow(.12,dt);
+    b.vy *= Math.pow(.55,dt);
+    b.x += b.vx*dt; b.y += b.vy*dt;
+    b.angle += b.va*dt + b.vx*dt/Math.max(28,b.r)*.35;
+    b.va *= Math.pow(.08,dt);
+    if(b.x < WALL+b.r){ b.x=WALL+b.r; b.vx=Math.abs(b.vx)*.28; b.va+=b.vy*.0007; }
+    if(b.x > W-WALL-b.r){ b.x=W-WALL-b.r; b.vx=-Math.abs(b.vx)*.28; b.va-=b.vy*.0007; }
+    if(b.y > FLOOR-b.r){
+      b.y=FLOOR-b.r;
+      if(Math.abs(b.vy)>55) tone(150,.035,.012,'sine');
+      b.vy = Math.abs(b.vy)>80 ? -Math.abs(b.vy)*.16 : 0;
+      b.vx *= Math.pow(.015,dt);
+      b.va += b.vx*.0015;
+    }
+    if(b.y < b.r+2){ b.y=b.r+2; b.vy=Math.max(0,b.vy); }
+  }
+  for(let pass=0;pass<3;pass++){
+    for(let i=0;i<bodies.length;i++){
+      for(let j=i+1;j<bodies.length;j++){
+        const a=bodies[i], b=bodies[j];
+        let dx=b.x-a.x, dy=b.y-a.y;
+        let dist=Math.hypot(dx,dy), min=a.r+b.r;
+        if(dist===0){ dx=.01; dy=0; dist=.01; }
+        if(dist>=min) continue;
+        const nx=dx/dist, ny=dy/dist, overlap=min-dist;
+        const ma=a.r*a.r, mb=b.r*b.r, total=ma+mb;
+        a.x-=nx*overlap*(mb/total); a.y-=ny*overlap*(mb/total);
+        b.x+=nx*overlap*(ma/total); b.y+=ny*overlap*(ma/total);
+        const rvx=b.vx-a.vx, rvy=b.vy-a.vy;
+        const vn=rvx*nx+rvy*ny;
+        if(vn<0){
+          const impulse=-(1+.08)*vn/(1/ma+1/mb);
+          a.vx-=impulse*nx/ma; a.vy-=impulse*ny/ma;
+          b.vx+=impulse*nx/mb; b.vy+=impulse*ny/mb;
+          const tx=-ny, ty=nx, vt=rvx*tx+rvy*ty;
+          a.vx+=tx*vt*.018; a.vy+=ty*vt*.018;
+          b.vx-=tx*vt*.018; b.vy-=ty*vt*.018;
+          a.va-=vt*.00045; b.va+=vt*.00045;
+        }
+      }
+    }
+    for(const b of bodies){
+      b.x=clamp(b.x,WALL+b.r,W-WALL-b.r);
+      b.y=Math.min(b.y,FLOOR-b.r);
+    }
+  }
+}
+function checkGameOver(dt){
+  if(over) return;
+  const danger = bodies.some(b =>
+    now()-b.born>1800 && b.y-b.r<LINE_Y && Math.hypot(b.vx,b.vy)<115
+  );
+  overTimer = danger ? overTimer+dt : Math.max(0,overTimer-dt*1.8);
+  if(overTimer>2){
+    over=true;
+    if(score>best){ best=score; store.set('taiyaki-merge-best',String(best)); }
+    $('overText').textContent=`スコア ${score}。きょうは、ここまで。`;
+    $('overlay').classList.add('show');
+    setMessage('おなかいっぱい。ちょっと休もう。');
+    tone(240,.28,.04,'triangle');
+    updateHud();
+  }
+}
+function drawTaiyaki(x,y,r,level,angle,alpha=1){
+  const lv=LEVELS[level];
+  ctx.save();
+  ctx.translate(x,y); ctx.rotate(angle); ctx.globalAlpha=alpha;
+  ctx.lineWidth=Math.max(2,r*.055); ctx.strokeStyle=lv.dark; ctx.fillStyle=lv.body;
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(-r*.58,-r*.12);
+  ctx.lineTo(-r*1.02,-r*.58);
+  ctx.quadraticCurveTo(-r*.88,0,-r*1.02,r*.58);
+  ctx.lineTo(-r*.58,r*.12);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // body
+  ctx.beginPath();
+  ctx.ellipse(r*.08,0,r*.82,r*.68,0,0,Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  // fin
+  ctx.beginPath();
+  ctx.ellipse(-r*.05,r*.34,r*.34,r*.18,-.45,0,Math.PI*2);
+  ctx.fillStyle='#ffffff55'; ctx.fill(); ctx.stroke();
+  // scales
+  ctx.strokeStyle=lv.dark+'99'; ctx.lineWidth=Math.max(1.2,r*.035);
+  for(const sx of [-.38,-.12,.14]){
+    ctx.beginPath();
+    ctx.arc(r*sx,0,r*.28,-1.05,1.05);
+    ctx.stroke();
+  }
+  // eye and mouth
+  ctx.fillStyle='#52382b';
+  ctx.beginPath(); ctx.arc(r*.48,-r*.18,Math.max(2,r*.055),0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#52382b'; ctx.lineWidth=Math.max(1.5,r*.04); ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(r*.67,r*.08,r*.13,2.5,4.1); ctx.stroke();
+  // cheek
+  ctx.fillStyle='#f2a0a766';
+  ctx.beginPath(); ctx.ellipse(r*.38,r*.16,r*.16,r*.09,0,0,Math.PI*2); ctx.fill();
+  if(level===LEVELS.length-1){
+    ctx.fillStyle='#8a5a35';
+    ctx.beginPath(); ctx.ellipse(-r*.18,r*.02,r*.17,r*.21,0,0,Math.PI*2); ctx.fill();
+    for(const [px,py] of [[-.42,-.25],[-.22,-.36],[.02,-.34],[.2,-.2]]){
+      ctx.beginPath(); ctx.ellipse(r*px,r*py,r*.075,r*.11,px,0,Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#fffaf0'); grad.addColorStop(1,'#f3dfc2');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  // shelf pattern
+  ctx.fillStyle='#8c6b5214';
+  for(let y=150;y<H;y+=86) ctx.fillRect(WALL,y,W-WALL*2,3);
+  // danger line
+  const dangerRatio=clamp(overTimer/2,0,1);
+  ctx.strokeStyle=dangerRatio>0 ? `rgba(201,74,52,${.45+dangerRatio*.55})` : '#c98a5b88';
+  ctx.lineWidth=dangerRatio>0?3:2; ctx.setLineDash([7,7]);
+  ctx.beginPath(); ctx.moveTo(WALL,LINE_Y); ctx.lineTo(W-WALL,LINE_Y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#9a6a45'; ctx.font='700 11px sans-serif'; ctx.textAlign='right';
+  ctx.fillText('ここを越えたら、おしまい',W-WALL-4,LINE_Y-7);
+  // aim and waiting taiyaki
+  if(!over && now()>=canDropAt){
+    const lv=LEVELS[current], x=clamp(aimX,WALL+lv.r,W-WALL-lv.r);
+    ctx.strokeStyle='#8c6b5255'; ctx.lineWidth=2; ctx.setLineDash([4,7]);
+    ctx.beginPath(); ctx.moveTo(x,DROP_Y+lv.r+5); ctx.lineTo(x,H-18); ctx.stroke(); ctx.setLineDash([]);
+    drawTaiyaki(x,DROP_Y,lv.r,current,Math.sin(now()/450)*.06);
+  }
+  for(const b of bodies) drawTaiyaki(b.x,b.y,b.r,b.level,b.angle);
+  for(const p of particles){
+    ctx.globalAlpha=clamp(p.life/p.max,0,1);
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+let last=performance.now(), accumulator=0;
+function frame(t){
+  const dt=Math.min(.033,(t-last)/1000); last=t;
+  if(!over){
+    accumulator+=dt;
+    const step=1/120;
+    let guard=0;
+    while(accumulator>=step && guard++<8){
+      physics(step);
+      accumulator-=step;
+    }
+    let merges=0;
+    while(tryMerges() && merges++<8){}
+    checkGameOver(dt);
+  }
+  particles=particles.filter(p=>{
+    p.life-=dt; p.vy+=520*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    return p.life>0;
+  });
+  draw();
+  requestAnimationFrame(frame);
+}
+function pointerX(e){
+  const rect=canvas.getBoundingClientRect();
+  return (e.clientX-rect.left)/rect.width*W;
+}
+canvas.addEventListener('pointerdown',e=>{
+  dragging=true; aimX=pointerX(e);
+  canvas.setPointerCapture?.(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{ aimX=pointerX(e); });
+canvas.addEventListener('pointerup',e=>{
+  aimX=pointerX(e);
+  if(dragging) drop();
+  dragging=false;
+});
+canvas.addEventListener('pointercancel',()=>{ dragging=false; });
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){ aimX-=18; e.preventDefault(); }
+  if(e.key==='ArrowRight'){ aimX+=18; e.preventDefault(); }
+  if(e.key===' '||e.key==='ArrowDown'){ drop(); e.preventDefault(); }
+});
+function newGame(confirmed=false){
+  if(!confirmed && (bodies.length || score>0)){
+    $('newDialog').showModal(); return;
+  }
+  bodies=[]; particles=[]; score=0; previous=null;
+  current=pickLevel(); next=pickLevel(); aimX=W/2;
+  over=false; overTimer=0; chain=0; canDropAt=0;
+  $('overlay').classList.remove('show');
+  setMessage(MESSAGES[messageIndex++%MESSAGES.length]);
+  updateHud();
+}
+$('newDialog').addEventListener('close',()=>{
+  if($('newDialog').returnValue==='confirm') newGame(true);
+});
+$('new').onclick=()=>newGame();
+$('again').onclick=()=>newGame(true);
+$('undo').onclick=()=>{
+  if(!previous) return;
+  restore(previous); previous=null;
+  setMessage('1手戻したよ。');
+  updateHud();
+};
+$('sound').onclick=()=>{
+  sound=!sound;
+  store.set('taiyaki-merge-sound',String(sound));
+  soundUI(); tone(520,.09,.035,'triangle');
+};
+
+// Evolution strip
+$('evolution').innerHTML = LEVELS.map((lv,i)=>{
+  const size=8+i*2.2;
+  return `${i?'<span>›</span>':''}<i title="${lv.name}" style="width:${size}px;height:${size}px;background:${lv.body}"></i>`;
+}).join('') + '<span>おふポメたい焼き</span>';
+
+function resize(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize);
+resize(); soundUI(); updateHud();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
