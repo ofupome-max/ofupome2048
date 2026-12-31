@@ -123,7 +123,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.7 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.8 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -202,19 +202,51 @@ function soundUI(){
   $('sound').setAttribute('aria-label', sound ? '音をオフにする' : '音をオンにする');
   $('sound').title = sound ? '音 ON' : '音 OFF';
 }
-function tone(freq,duration=.09,volume=.035,type='sine'){
-  if(!sound) return;
+function tone(freq,dur=.12,vol=.04,type='sine'){
+  if(!sound)return;
   try{
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if(audio.state === 'suspended') audio.resume();
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq,audio.currentTime);
-    o.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.72),audio.currentTime+duration);
-    g.gain.setValueAtTime(volume,audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-    o.connect(g); g.connect(audio.destination);
-    o.start(); o.stop(audio.currentTime+duration);
-  }catch{}
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const t=audio.currentTime;
+    const o=audio.createOscillator(),g=audio.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(freq*.68,t);
+    o.frequency.exponentialRampToValueAtTime(freq*1.28,t+dur*.45);
+    o.frequency.exponentialRampToValueAtTime(freq,t+dur);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur+.02);
+    const o2=audio.createOscillator(),g2=audio.createGain();
+    o2.type='triangle';o2.frequency.value=freq*2;
+    g2.gain.setValueAtTime(vol*.32,t);
+    g2.gain.exponentialRampToValueAtTime(.0001,t+dur*.7);
+    o2.connect(g2).connect(audio.destination);o2.start(t);o2.stop(t+dur);
+  }catch(e){}
+}
+function popBoom(){
+  if(!sound)return;
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const t=audio.currentTime;
+    const len=audio.sampleRate*.28, buf=audio.createBuffer(1,len,audio.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=audio.createBufferSource();src.buffer=buf;
+    const f=audio.createBiquadFilter();f.type='lowpass';
+    f.frequency.setValueAtTime(2600,t);
+    f.frequency.exponentialRampToValueAtTime(320,t+.26);
+    const g=audio.createGain();
+    g.gain.setValueAtTime(.16,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+    src.connect(f).connect(g).connect(audio.destination);src.start(t);
+    tone(300,.3,.07); setTimeout(()=>tone(620,.16,.045),50);
+    setTimeout(()=>tone(880,.18,.04),110);
+  }catch(e){}
+}
+function sparkle(){
+  [660,880,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16,.04),i*65));
 }
 function snapshot(){
   return {
@@ -240,7 +272,7 @@ function drop(){
   });
   current = next; next = pickLevel();
   canDropAt = now() + 520;
-  tone(330,.06,.02,'triangle');
+  tone(587,.09,.03);
   updateHud();
 }
 function burst(x,y,color,count=14){
@@ -259,7 +291,7 @@ function mergePair(a,b){
     score += gained;
     burst(x,y,'#f7c948',34);
     setMessage(`おふポメたい焼き同士が合体！ +${gained}`);
-    tone(880,.22,.05,'triangle');
+    sparkle();
   }else{
     const lv = LEVELS[level];
     bodies.push({
@@ -272,7 +304,7 @@ function mergePair(a,b){
     score += gained;
     burst(x,y,lv.body,12+level*2);
     setMessage(chain > 1 ? `${chain}連鎖！ ${lv.name}たい焼き +${gained}` : `${lv.name}たい焼きができた。 +${gained}`);
-    tone(420+level*65,.11,.04,'triangle');
+    tone(440*Math.pow(1.122,level),.16,.05);
     if(level===LEVELS.length-1){
       const toast=$('toast'); toast.classList.add('show');
       setTimeout(()=>toast.classList.remove('show'),2400);

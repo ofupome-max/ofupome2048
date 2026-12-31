@@ -109,7 +109,7 @@ h1{text-align:center;font-size:clamp(16px,4.6vw,24px);line-height:1.15;margin:0;
     </div>
   </section>
   <div class="howto">4つ消し→爆弾たい焼き（タップで爆発💥）／5つ消し→白（入れ替えで全消し🐾）<br>4つ以上・連鎖で時間延長</div>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.12 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.13 試作　© OfuPome</div>
 </main>
 <dialog class="dialog" id="newDialog">
   <strong>新しいゲーム</strong>
@@ -201,16 +201,51 @@ function render(){
   $('time').textContent=Math.ceil(timeLeft);
   $('timefill').style.width=(timeLeft/LIMIT*100)+'%';
 }
-function tone(freq,dur=.1,vol=.04,type='triangle'){
+function tone(freq,dur=.12,vol=.045,type='sine'){
   if(!sound)return;
   try{
     audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const t=audio.currentTime;
     const o=audio.createOscillator(),g=audio.createGain();
-    o.type=type;o.frequency.value=freq;
-    g.gain.setValueAtTime(vol,audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);
-    o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur);
+    o.type='sine';
+    o.frequency.setValueAtTime(freq*.68,t);
+    o.frequency.exponentialRampToValueAtTime(freq*1.28,t+dur*.45);
+    o.frequency.exponentialRampToValueAtTime(freq,t+dur);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur+.02);
+    const o2=audio.createOscillator(),g2=audio.createGain();
+    o2.type='triangle';o2.frequency.value=freq*2;
+    g2.gain.setValueAtTime(vol*.32,t);
+    g2.gain.exponentialRampToValueAtTime(.0001,t+dur*.7);
+    o2.connect(g2).connect(audio.destination);o2.start(t);o2.stop(t+dur);
   }catch(e){}
+}
+function popBoom(){
+  if(!sound)return;
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const t=audio.currentTime;
+    const len=audio.sampleRate*.28, buf=audio.createBuffer(1,len,audio.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=audio.createBufferSource();src.buffer=buf;
+    const f=audio.createBiquadFilter();f.type='lowpass';
+    f.frequency.setValueAtTime(2600,t);
+    f.frequency.exponentialRampToValueAtTime(320,t+.26);
+    const g=audio.createGain();
+    g.gain.setValueAtTime(.16,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+    src.connect(f).connect(g).connect(audio.destination);src.start(t);
+    tone(300,.3,.07); setTimeout(()=>tone(620,.16,.045),50);
+    setTimeout(()=>tone(880,.18,.04),110);
+  }catch(e){}
+}
+function sparkle(){
+  [660,880,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16,.04),i*65));
 }
 function bounce(celebrate=false){
   const m=$('mascot');
@@ -265,7 +300,7 @@ async function resolve(){
     pop.style.fontSize=(17+Math.min(chain,5)*3)+'px';
     $('board').appendChild(pop);
     setTimeout(()=>pop.remove(),850);
-    tone(420+chain*90,.12,.045); bounce(chain>=3);
+    tone(523*Math.pow(1.122,chain-1),.16,.055); bounce(chain>=3);
     if(chain>=2)toast(chain+'連鎖！🐾');
     render();
     await wait(260);
@@ -295,7 +330,7 @@ async function resolve(){
       t.el.querySelector('img').src=SPRITES[spawnSpecial];
       t.el.setAttribute('aria-label',NAMES[spawnSpecial]);
       toast(spawnSpecial===5?'爆弾たい焼き！タップで爆発💥':'おふポメたい焼き！入れ替えで全消し🐾');
-      tone(760,.16,.05);
+      sparkle();
     }
     board=survivors;
     render();
@@ -364,7 +399,7 @@ async function clearTiles(hit,chainBase){
   ring.style.top=((cy/hit.size+.5)/N*100)+'%';
   $('board').appendChild(ring);
   setTimeout(()=>ring.remove(),600);
-  tone(95,.42,.09,'sawtooth'); tone(150,.3,.06,'square'); bounce(true);
+  popBoom(); bounce(true);
   render();
   await wait(300);
   const survivors=[];
@@ -414,12 +449,12 @@ async function swap(i,j){
   }
   [a.x,b.x]=[b.x,a.x]; [a.y,b.y]=[b.y,a.y];
   board[i]=b; board[j]=a;
-  render(); tone(330,.06,.02);
+  render(); tone(587,.09,.03);
   await wait(300);
   if(!findMatches(kinds()).size){
     [a.x,b.x]=[b.x,a.x]; [a.y,b.y]=[b.y,a.y];
     board[i]=a; board[j]=b;
-    render(); tone(220,.08,.025,'sine');
+    render(); tone(392,.1,.03);
     await wait(300);
   }else{
     await resolve();
