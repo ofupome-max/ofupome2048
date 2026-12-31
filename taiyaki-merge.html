@@ -35,7 +35,7 @@ h1{text-align:center;font-size:clamp(20px,5.8vw,31px);line-height:1.15;margin:0;
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8a5a35;display:inline-block;flex:none}
 .stage{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center}
 canvas{
-  width:min(100%,calc((100dvh - 245px)*.6415),390px);height:auto;aspect-ratio:340/530;
+  width:min(100%,calc((100dvh - 290px)*.6415),390px);height:auto;aspect-ratio:340/530;
   max-height:100%;border-radius:18px;background:#fffaf0cc;
   box-shadow:inset 0 0 0 3px #8c6b52,0 8px 24px #6b4a2b22;
   touch-action:none;user-select:none;-webkit-user-select:none;
@@ -64,8 +64,7 @@ canvas{
 @media(max-height:680px){
   main{min-height:520px;gap:5px}
   .card{min-height:44px}
-  canvas{width:min(100%,calc((100dvh - 220px)*.6415),390px)}
-  .evolution{display:none}
+  canvas{width:min(100%,calc((100dvh - 265px)*.6415),390px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -99,7 +98,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.1 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
