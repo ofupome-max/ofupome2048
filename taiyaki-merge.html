@@ -15,9 +15,11 @@
 html,body{margin:0;min-height:100%;overscroll-behavior:none}
 body{
   background:
+    radial-gradient(circle,#c98a5b14 3px,transparent 4px),
     radial-gradient(circle at 15% 8%,#fff8 0 70px,transparent 71px),
     radial-gradient(circle at 88% 18%,#ffd9a866 0 90px,transparent 91px),
     linear-gradient(180deg,#fff7e8,#f7eee1 55%,#efdcc4);
+  background-size:56px 56px,auto,auto,auto;
 }
 button{font:inherit;cursor:pointer;color:inherit}
 main{
@@ -26,7 +28,7 @@ main{
   display:flex;flex-direction:column;gap:7px;overflow:hidden;
 }
 .top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:5px;flex:none}
-h1{text-align:center;font-size:clamp(20px,5.8vw,31px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
+h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
 .round-btn{border:0;border-radius:50%;background:#ffffffe8;width:44px;height:44px;font-size:22px;display:grid;place-items:center;box-shadow:0 1px 5px #6b4a2b25}
 .hud{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;flex:none}
 .card{background:#ffffffb8;border-radius:12px;min-height:52px;text-align:center;padding:5px 4px;color:#73513d;font-size:11px;font-weight:800}
@@ -35,7 +37,7 @@ h1{text-align:center;font-size:clamp(20px,5.8vw,31px);line-height:1.15;margin:0;
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8a5a35;display:inline-block;flex:none}
 .stage{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center}
 canvas{
-  width:min(100%,calc((100dvh - 290px)*.6415),390px);height:auto;aspect-ratio:340/530;
+  width:min(100%,calc((100dvh - 245px)*.6415),390px);height:auto;aspect-ratio:340/530;
   max-height:100%;border-radius:18px;background:#fffaf0cc;
   box-shadow:inset 0 0 0 3px #8c6b52,0 8px 24px #6b4a2b22;
   touch-action:none;user-select:none;-webkit-user-select:none;
@@ -46,6 +48,13 @@ canvas{
   text-align:center;box-shadow:0 12px 32px #52382b33;display:none;z-index:3;
 }
 .overlay.show{display:block}
+.toast{
+  position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);
+  background:#fff8edf5;border:2px solid #d8b98f;border-radius:16px;padding:14px 20px;
+  font-weight:900;color:#52382b;text-align:center;box-shadow:0 10px 28px #52382b33;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:4;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .overlay strong{font-size:26px;display:block;margin-bottom:8px}
 .overlay p{margin:6px 0 14px;line-height:1.6}
 .primary{border:0;border-radius:11px;background:#a8876e;color:#fff;font-weight:800;padding:11px 22px}
@@ -64,7 +73,7 @@ canvas{
 @media(max-height:680px){
   main{min-height:520px;gap:5px}
   .card{min-height:44px}
-  canvas{width:min(100%,calc((100dvh - 265px)*.6415),390px)}
+  canvas{width:min(100%,calc((100dvh - 225px)*.6415),390px)}
 }
 
 @media(orientation:landscape) and (max-height:600px){
@@ -74,7 +83,7 @@ canvas{
     grid-template-rows:auto auto 1fr auto auto auto;
     column-gap:18px;align-content:center;
   }
-  .top,.hud,.bottom,.evolution,.footer{grid-column:1}
+  .top,.hud,.evolution,.footer{grid-column:1}
   .stage{grid-column:2;grid-row:1/7;align-items:center}
   canvas{width:min(calc((100dvh - 28px)*.6415),390px)}
   .evolution{flex-wrap:wrap;white-space:normal;row-gap:4px}
@@ -86,7 +95,7 @@ canvas{
 <main>
   <header class="top">
     <button class="round-btn" id="new" aria-label="新しいゲーム" title="新しいゲーム">↻</button>
-    <h1>たい焼きマージ</h1>
+    <h1>🐾 おふポメ たい焼きマージ</h1>
     <button class="round-btn" id="sound" aria-label="音をオンにする" title="音 ON/OFF">♩̸</button>
   </header>
 
@@ -98,6 +107,7 @@ canvas{
 
   <section class="stage">
     <canvas id="game" width="340" height="530" aria-label="たい焼きマージのゲーム画面。左右に動かして離すとたい焼きが落ちます。"></canvas>
+    <div class="toast" id="toast">おふポメたい焼き、できた。🐾</div>
     <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overTitle">
       <strong id="overTitle">おなかいっぱい</strong>
       <p id="overText">きょうは、ここまで。</p>
@@ -105,12 +115,8 @@ canvas{
     </div>
   </section>
 
-  <section class="bottom">
-    <div class="msg" id="msg" aria-live="polite">左右に動かして、離すと落ちるよ。</div>
-  </section>
-
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.2 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.3 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -177,7 +183,7 @@ function pickLevel(){
 }
 function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 function now(){ return performance.now(); }
-function setMessage(text){ $('msg').textContent = text; }
+function setMessage(text){}
 function updateHud(){
   $('score').textContent = score;
   $('best').textContent = best;
@@ -260,6 +266,11 @@ function mergePair(a,b){
     burst(x,y,lv.body,12+level*2);
     setMessage(chain > 1 ? `${chain}連鎖！ ${lv.name}たい焼き +${gained}` : `${lv.name}たい焼きができた。 +${gained}`);
     tone(420+level*65,.11,.04,'triangle');
+    if(level===LEVELS.length-1){
+      const toast=$('toast'); toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'),2400);
+      burst(x,y,'#fff0d2',30);
+    }
   }
   if(score > best){ best = score; store.set('taiyaki-merge-best-v02',String(best)); }
   updateHud();
@@ -359,7 +370,7 @@ function checkGameOver(dt){
   if(overTimer>3){
     over=true;
     if(score>best){ best=score; store.set('taiyaki-merge-best-v02',String(best)); }
-    $('overText').textContent=`スコア ${score}。きょうは、ここまで。`;
+    $('overText').textContent=`スコア ${score}。がんばりすぎなくて、いいんじゃない？`;
     $('overlay').classList.add('show');
     setMessage('おなかいっぱい。ちょっと休もう。');
     tone(240,.28,.04,'triangle');
@@ -425,6 +436,13 @@ function draw(){
   // shelf pattern
   ctx.fillStyle='#8c6b5214';
   for(let y=150;y<H;y+=86) ctx.fillRect(WALL,y,W-WALL*2,3);
+  ctx.fillStyle='#c98a5b12';
+  for(const [px,py] of [[52,190],[288,270],[70,400],[272,470]]){
+    ctx.beginPath(); ctx.ellipse(px,py,11,9,0,0,Math.PI*2); ctx.fill();
+    for(const [dx,dy] of [[-14,-9],[-5,-14],[5,-14],[14,-9]]){
+      ctx.beginPath(); ctx.ellipse(px+dx,py+dy,4.5,6,0,0,Math.PI*2); ctx.fill();
+    }
+  }
   // danger line
   const dangerRatio=clamp(overTimer/3,0,1);
   ctx.strokeStyle=dangerRatio>0 ? `rgba(201,74,52,${.45+dangerRatio*.55})` : '#c98a5b88';
