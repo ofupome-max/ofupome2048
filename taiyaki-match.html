@@ -110,7 +110,7 @@ h1{text-align:center;font-size:clamp(16px,4.6vw,24px);line-height:1.15;margin:0;
     </div>
   </section>
   <div class="howto">4つ消し→爆弾たい焼き（タップで爆発💥）／5つ消し→白（入れ替えで全消し🐾）<br>4つ以上・連鎖で時間延長</div>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.22 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.23 試作　© OfuPome</div>
 </main>
 <dialog class="dialog" id="newDialog">
   <strong>新しいゲーム</strong>
@@ -545,8 +545,16 @@ if(typeof module!=='undefined')module.exports={findMatches,hasMove,randomBoard};
 $('shareBtn').addEventListener('click',async()=>{
   const text='たい焼き3マッチで'+score+'点だったよ。🐾';
   const shareUrl='https://ofupome-max.github.io/ofupome2048/taiyaki-match.html';
-  try{
-    if(navigator.share){await navigator.share({text,url:shareUrl});}
+  if(navigator.share){
+    try{await navigator.share({text,url:shareUrl});return;}catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  const x='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(shareUrl);
+  const w=window.open(x,'_blank');
+  if(!w){
+    try{await navigator.clipboard.writeText(text+' '+shareUrl);$('shareBtn').textContent='コピーしたよ🐾';}
+    catch(e){$('shareBtn').textContent='共有できんかった';}
+  }
+});}
     else{await navigator.clipboard.writeText(text+' '+shareUrl);$('shareBtn').textContent='コピーしたよ🐾';}
   }catch(e){}
 });
