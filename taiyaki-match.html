@@ -109,7 +109,7 @@ h1{text-align:center;font-size:clamp(16px,4.6vw,24px);line-height:1.15;margin:0;
     </div>
   </section>
   <div class="howto">4つ消し→爆弾たい焼き（タップで爆発💥）／5つ消し→白（入れ替えで全消し🐾）<br>4つ以上・連鎖で時間延長</div>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.13 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.14 試作　© OfuPome</div>
 </main>
 <dialog class="dialog" id="newDialog">
   <strong>新しいゲーム</strong>
@@ -247,6 +247,39 @@ function popBoom(){
 function sparkle(){
   [660,880,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16,.04),i*65));
 }
+let bgmTimer=null,bgmStep=0;
+const BGM_MELODY=[659,784,880,784,1047,880,784,659,587,659,784,659,880,784,659,587];
+const BGM_BASS=[147,110,131,98];
+function bgmNote(freq,dur,vol,type='triangle'){
+  if(!sound||!freq)return;
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const t=audio.currentTime;
+    const o=audio.createOscillator(),g=audio.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+function startBgm(){
+  if(!sound||bgmTimer)return;
+  const tick=()=>{
+    const i=bgmStep%BGM_MELODY.length;
+    bgmNote(BGM_MELODY[i],0.54,.02);
+    if(i%4===0)bgmNote(BGM_BASS[(i/4)%BGM_BASS.length],1.08,.024,'sine');
+    bgmStep++;
+  };
+  tick();
+  bgmTimer=setInterval(tick,300);
+}
+function stopBgm(){
+  if(bgmTimer)clearInterval(bgmTimer);
+  bgmTimer=null;
+}
+document.addEventListener('pointerdown',()=>startBgm());
 function bounce(celebrate=false){
   const m=$('mascot');
   m.classList.remove('bounce','celebrate'); void m.offsetWidth;
@@ -530,7 +563,7 @@ $('newDialog').addEventListener('close',()=>{
 });
 $('sound').onclick=()=>{
   sound=!sound; store.set('taiyaki-match-sound',String(sound));
-  soundUI(); tone(520,.09,.035);
+  soundUI(); if(sound)startBgm(); else stopBgm(); tone(520,.09,.035);
 };
 makeTiles(randomBoard()); soundUI(); render();
 if(typeof module!=='undefined')module.exports={findMatches,hasMove,randomBoard};

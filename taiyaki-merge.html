@@ -123,7 +123,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.8 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.9 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -248,6 +248,39 @@ function popBoom(){
 function sparkle(){
   [660,880,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16,.04),i*65));
 }
+let bgmTimer=null,bgmStep=0;
+const BGM_MELODY=[523,587,659,784,659,587,523,440,523,587,659,587,440,392,440,0];
+const BGM_BASS=[131,98,110,98];
+function bgmNote(freq,dur,vol,type='triangle'){
+  if(!sound||!freq)return;
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const t=audio.currentTime;
+    const o=audio.createOscillator(),g=audio.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+function startBgm(){
+  if(!sound||bgmTimer)return;
+  const tick=()=>{
+    const i=bgmStep%BGM_MELODY.length;
+    bgmNote(BGM_MELODY[i],0.774,.02);
+    if(i%4===0)bgmNote(BGM_BASS[(i/4)%BGM_BASS.length],1.548,.024,'sine');
+    bgmStep++;
+  };
+  tick();
+  bgmTimer=setInterval(tick,430);
+}
+function stopBgm(){
+  if(bgmTimer)clearInterval(bgmTimer);
+  bgmTimer=null;
+}
+document.addEventListener('pointerdown',()=>startBgm());
 function snapshot(){
   return {
     bodies:bodies.map(b => ({...b})), score, current, next, chain, lastMergeAt,
@@ -570,7 +603,7 @@ $('again').onclick=()=>newGame(true);
 $('sound').onclick=()=>{
   sound=!sound;
   store.set('taiyaki-merge-sound',String(sound));
-  soundUI(); tone(520,.09,.035,'triangle');
+  soundUI(); if(sound)startBgm(); else stopBgm(); tone(520,.09,.035);
 };
 
 // Evolution strip
