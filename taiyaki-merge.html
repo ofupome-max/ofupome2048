@@ -28,7 +28,7 @@ main{
   display:flex;flex-direction:column;gap:7px;overflow:hidden;
 }
 .top{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;align-items:center;gap:5px;flex:none}
-h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
+h1{text-align:center;font-size:clamp(16px,4.6vw,24px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
 .round-btn{text-decoration:none;border:0;border-radius:50%;background:#ffffffe8;width:44px;height:44px;font-size:22px;display:grid;place-items:center;box-shadow:0 1px 5px #6b4a2b25}
 .hud{display:grid;grid-template-columns:1fr 1fr 1.15fr 54px;gap:8px;flex:none;align-items:end}
 .mascot{width:54px;height:62px;object-fit:contain;transform-origin:50% 100%;position:relative;z-index:5}
@@ -101,7 +101,7 @@ canvas{
   <header class="top">
     <a class="round-btn" href="games.html" aria-label="ホームに戻る" title="ホーム">⌂</a>
     <button class="round-btn" id="new" aria-label="新しいゲーム" title="新しいゲーム">↻</button>
-    <h1>🐾 おふポメ たい焼きマージ</h1>
+    <h1>🐾 たい焼きマージ</h1>
     <button class="round-btn" id="sound" aria-label="音をオンにする" title="音 ON/OFF">♩̸</button>
   </header>
 
@@ -123,7 +123,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.6 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.7 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -520,7 +520,7 @@ window.addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='ArrowDown'){ drop(); e.preventDefault(); }
 });
 function newGame(confirmed=false){
-  if(!confirmed && (bodies.length || score>0)){
+  if(!confirmed){
     $('newDialog').showModal(); return;
   }
   bodies=[]; particles=[]; score=0; previous=null;

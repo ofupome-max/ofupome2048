@@ -21,7 +21,7 @@ main{width:min(100%,520px);height:100dvh;min-height:560px;margin:auto;
   padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));
   display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .top{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;align-items:center;gap:5px;flex:none}
-h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
+h1{text-align:center;font-size:clamp(16px,4.6vw,24px);line-height:1.15;margin:0;font-weight:900;white-space:nowrap}
 .round-btn{text-decoration:none;border:0;border-radius:50%;background:#ffffffe8;width:44px;height:44px;font-size:22px;display:grid;place-items:center;box-shadow:0 1px 5px #6b4a2b25}
 .hud{display:grid;grid-template-columns:1fr 1fr 1fr 54px;gap:8px;flex:none;align-items:end}
 .card{background:#ffffffb8;border-radius:12px;min-height:52px;text-align:center;padding:5px 4px;color:#73513d;font-size:11px;font-weight:800}
@@ -70,7 +70,13 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
   background:#fff8edf5;border:2px solid #d8b98f;border-radius:16px;padding:12px 18px;font-weight:900;
   box-shadow:0 10px 28px #52382b33;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:4;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.howto{text-align:center;font-size:11px;line-height:1.6;color:#73513d;font-weight:700;flex:none}
 .footer{text-align:center;font-size:10px;color:#73513d;flex:none}
+.dialog{border:0;border-radius:16px;padding:22px;background:#fff8ed;color:#52382b;max-width:min(90vw,400px)}
+.dialog::backdrop{background:#0008}
+.dialog form{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dialog button{border:0;border-radius:10px;background:#a8876e;color:#fff;font-size:14px;font-weight:700;padding:10px 16px}
+.dialog .cancel{background:#d6c4b1;color:#554639}
 @media(orientation:landscape) and (max-height:600px){
   main{width:min(100%,920px);min-height:0;display:grid;grid-template-columns:minmax(230px,1fr) auto;
     grid-template-rows:auto auto auto 1fr auto;column-gap:18px;align-content:center}
@@ -85,7 +91,7 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
   <header class="top">
     <a class="round-btn" href="games.html" aria-label="ホームに戻る" title="ホーム">⌂</a>
     <button class="round-btn" id="new" aria-label="新しいゲーム" title="新しいゲーム">↻</button>
-    <h1>🐾 おふポメ たい焼き3マッチ</h1>
+    <h1>🐾 たい焼き3マッチ</h1>
     <button class="round-btn" id="sound" aria-label="音をオンにする" title="音 ON/OFF">♩̸</button>
   </header>
   <section class="hud" aria-label="スコア">
@@ -104,8 +110,17 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
       <button class="primary" id="again">スタート</button>
     </div>
   </section>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.7 試作　© OfuPome</div>
+  <div class="howto">4つ消し→爆弾たい焼き（タップで爆発💥）／5つ消し→白（入れ替えで全消し🐾）<br>4つ以上・連鎖で時間延長</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.8 試作　© OfuPome</div>
 </main>
+<dialog class="dialog" id="newDialog">
+  <strong>新しいゲーム</strong>
+  <p>現在のゲームを最初からやり直す？</p>
+  <form method="dialog">
+    <button class="cancel" value="cancel">やめる</button>
+    <button value="confirm">やり直す</button>
+  </form>
+</dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -462,7 +477,22 @@ function soundUI(){
   $('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');
 }
 $('again').onclick=startGame;
-$('new').onclick=startGame;
+$('new').onclick=()=>{
+  if(playing){clearInterval(timerId);$('newDialog').showModal();}
+  else startGame();
+};
+$('newDialog').addEventListener('close',()=>{
+  if($('newDialog').returnValue==='confirm'){startGame();return;}
+  if(playing){
+    clearInterval(timerId);
+    timerId=setInterval(()=>{
+      timeLeft=Math.max(0,timeLeft-.1);
+      $('time').textContent=Math.ceil(timeLeft);
+      $('timefill').style.width=(timeLeft/LIMIT*100)+'%';
+      if(timeLeft<=0)endGame();
+    },100);
+  }
+});
 $('sound').onclick=()=>{
   sound=!sound; store.set('taiyaki-match-sound',String(sound));
   soundUI(); tone(520,.09,.035);
