@@ -124,7 +124,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.17 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.18 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -594,8 +594,6 @@ function resize(){
 window.addEventListener('resize',resize);
 resize(); soundUI(); updateHud();
 requestAnimationFrame(frame);
-})();
-
 $('shareBtn').addEventListener('click',async()=>{
   const text='たい焼きマージで'+score+'点だったよ。🐾';
   const shareUrl='https://ofupome-max.github.io/ofupome2048/taiyaki-merge.html';
@@ -604,6 +602,8 @@ $('shareBtn').addEventListener('click',async()=>{
     else{await navigator.clipboard.writeText(text+' '+shareUrl);$('shareBtn').textContent='コピーしたよ🐾';}
   }catch(e){}
 });
+})();
+
 </script>
 </body>
 </html>
