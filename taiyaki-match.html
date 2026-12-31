@@ -61,8 +61,6 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
 @keyframes shock{to{transform:translate(-50%,-50%) scale(4.2);opacity:0;border-width:1px}}
 .flash{position:absolute;inset:0;background:#fff8e6;pointer-events:none;z-index:8;animation:flashout .32s ease-out forwards}
 @keyframes flashout{from{opacity:.75}to{opacity:0}}
-.board.shake{animation:shake .4s ease}
-@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
 .particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:6;animation:burst .55s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 .scorepop{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#8f4a20;
@@ -105,7 +103,7 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
       <button class="primary" id="again">スタート</button>
     </div>
   </section>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.5 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.6 試作　© OfuPome</div>
 </main>
 <script>
 'use strict';
@@ -350,9 +348,6 @@ async function clearTiles(hit,chainBase){
   const fl=document.createElement('div'); fl.className='flash';
   $('board').appendChild(fl);
   setTimeout(()=>fl.remove(),360);
-  const bd=$('board');
-  bd.classList.remove('shake'); void bd.offsetWidth; bd.classList.add('shake');
-  setTimeout(()=>bd.classList.remove('shake'),450);
   tone(95,.42,.09,'sawtooth'); tone(150,.3,.06,'square'); bounce(true);
   render();
   await wait(300);
