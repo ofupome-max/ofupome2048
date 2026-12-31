@@ -111,7 +111,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.3 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.4 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -281,8 +281,13 @@ function physics(dt){
     b.vx *= Math.pow(.12,dt);
     b.vy *= Math.pow(.55,dt);
     b.x += b.vx*dt; b.y += b.vy*dt;
-    b.angle += b.va*dt + b.vx*dt/Math.max(28,b.r)*.35;
+    if(Math.hypot(b.vx,b.vy)>18){
+      b.angle += b.va*dt + b.vx*dt/Math.max(28,b.r)*.35;
+    }else{
+      b.va = 0;
+    }
     b.va *= Math.pow(.08,dt);
+    if(Math.abs(b.va)<.01) b.va=0;
     if(b.x < WALL+b.r){ b.x=WALL+b.r; b.vx=Math.abs(b.vx)*.28; b.va+=b.vy*.0007; }
     if(b.x > W-WALL-b.r){ b.x=W-WALL-b.r; b.vx=-Math.abs(b.vx)*.28; b.va-=b.vy*.0007; }
     if(b.y > FLOOR-b.r){
