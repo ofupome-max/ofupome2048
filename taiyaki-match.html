@@ -56,6 +56,13 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
 .cell.bomb img{box-shadow:0 0 0 3px #e85d3d,0 0 14px #e85d3d99;animation:pulse .8s ease-in-out infinite alternate}
 .cell.white img{box-shadow:0 0 0 3px #f7c948,0 0 16px #f7c948aa;animation:pulse .8s ease-in-out infinite alternate}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+.shockwave{position:absolute;width:20%;aspect-ratio:1;border-radius:50%;border:6px solid #f7a13d;
+  transform:translate(-50%,-50%) scale(.3);pointer-events:none;z-index:7;animation:shock .55s ease-out forwards}
+@keyframes shock{to{transform:translate(-50%,-50%) scale(4.2);opacity:0;border-width:1px}}
+.flash{position:absolute;inset:0;background:#fff8e6;pointer-events:none;z-index:8;animation:flashout .32s ease-out forwards}
+@keyframes flashout{from{opacity:.75}to{opacity:0}}
+.board.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
 .particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:6;animation:burst .55s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 .scorepop{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#8f4a20;
@@ -98,7 +105,7 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
       <button class="primary" id="again">スタート</button>
     </div>
   </section>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.4 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.5 試作　© OfuPome</div>
 </main>
 <script>
 'use strict';
@@ -317,11 +324,11 @@ async function clearTiles(hit,chainBase){
   for(const i of hit){
     const t=board[i]; cx+=t.x; cy+=t.y;
     t.el.classList.add('pop');
-    for(let k=0;k<10;k++){
+    for(let k=0;k<16;k++){
       const pt=document.createElement('i'); pt.className='particle';
       pt.style.background=COLORS[t.kind];
       pt.style.left=((t.x+.5)/N*100)+'%'; pt.style.top=((t.y+.5)/N*100)+'%';
-      const ang=Math.random()*Math.PI*2, dist=44+Math.random()*64;
+      const ang=Math.random()*Math.PI*2, dist=52+Math.random()*92;
       pt.style.setProperty('--dx',Math.cos(ang)*dist+'px');
       pt.style.setProperty('--dy',Math.sin(ang)*dist+'px');
       $('board').appendChild(pt);
@@ -335,7 +342,18 @@ async function clearTiles(hit,chainBase){
   pop.style.fontSize='26px';
   $('board').appendChild(pop);
   setTimeout(()=>pop.remove(),850);
-  tone(180,.3,.07,'sawtooth'); bounce(true);
+  const ring=document.createElement('div'); ring.className='shockwave';
+  ring.style.left=((cx/hit.size+.5)/N*100)+'%';
+  ring.style.top=((cy/hit.size+.5)/N*100)+'%';
+  $('board').appendChild(ring);
+  setTimeout(()=>ring.remove(),600);
+  const fl=document.createElement('div'); fl.className='flash';
+  $('board').appendChild(fl);
+  setTimeout(()=>fl.remove(),360);
+  const bd=$('board');
+  bd.classList.remove('shake'); void bd.offsetWidth; bd.classList.add('shake');
+  setTimeout(()=>bd.classList.remove('shake'),450);
+  tone(95,.42,.09,'sawtooth'); tone(150,.3,.06,'square'); bounce(true);
   render();
   await wait(300);
   const survivors=[];
