@@ -53,6 +53,11 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
 .overlay strong{font-size:26px;display:block;margin-bottom:8px}
 .overlay p{margin:6px 0 14px;line-height:1.6}
 .primary{border:0;border-radius:11px;background:#a8876e;color:#fff;font-weight:800;padding:11px 22px}
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:6;animation:burst .55s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.scorepop{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#8f4a20;
+  text-shadow:0 1px 0 #fff8;pointer-events:none;z-index:6;animation:rise .8s ease-out forwards;white-space:nowrap}
+@keyframes rise{to{transform:translate(-50%,-160%);opacity:0}}
 .toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);
   background:#fff8edf5;border:2px solid #d8b98f;border-radius:16px;padding:12px 18px;font-weight:900;
   box-shadow:0 10px 28px #52382b33;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:4;white-space:nowrap}
@@ -90,7 +95,7 @@ h1{text-align:center;font-size:clamp(17px,5vw,28px);line-height:1.15;margin:0;fo
       <button class="primary" id="again">スタート</button>
     </div>
   </section>
-  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.2 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼き3マッチ Web Ver.0.3 試作　© OfuPome</div>
 </main>
 <script>
 'use strict';
@@ -118,6 +123,20 @@ function findMatches(b){
       else{if(run>=3)for(let k=1;k<=run;k++)hit.add(idx(x,y-k));run=1;}
     }}
   return hit;
+}
+function countLines(b){
+  let lines=0;
+  for(let y=0;y<N;y++){let run=1;
+    for(let x=1;x<=N;x++){
+      if(x<N&&b[idx(x,y)]===b[idx(x-1,y)])run++;
+      else{if(run>=3)lines++;run=1;}
+    }}
+  for(let x=0;x<N;x++){let run=1;
+    for(let y=1;y<=N;y++){
+      if(y<N&&b[idx(x,y)]===b[idx(x,y-1)])run++;
+      else{if(run>=3)lines++;run=1;}
+    }}
+  return lines;
 }
 function hasMove(b){
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -185,9 +204,35 @@ async function resolve(){
   while(true){
     const hit=findMatches(kinds());
     if(!hit.size)break;
-    chain++;
-    score+=hit.size*10*chain;
-    for(const i of hit)board[i].el.classList.add('pop');
+    const lines=countLines(kinds());
+    chain+=Math.max(1,lines);
+    const gained=hit.size*10*chain;
+    score+=gained;
+    if(hit.size>=4)timeLeft=Math.min(LIMIT,timeLeft+2);
+    if(chain>=2)timeLeft=Math.min(LIMIT,timeLeft+1);
+    const COLORS=['#f4ad62','#f7c948','#a9bd72','#f2a0a7','#9a6748'];
+    let cx=0,cy=0;
+    for(const i of hit){
+      const t=board[i]; cx+=t.x; cy+=t.y;
+      t.el.classList.add('pop');
+      for(let k=0;k<7;k++){
+        const pt=document.createElement('i'); pt.className='particle';
+        pt.style.background=COLORS[t.kind];
+        pt.style.left=((t.x+.5)/N*100)+'%'; pt.style.top=((t.y+.5)/N*100)+'%';
+        const ang=Math.random()*Math.PI*2, dist=34+Math.random()*46;
+        pt.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+        pt.style.setProperty('--dy',Math.sin(ang)*dist+'px');
+        $('board').appendChild(pt);
+        setTimeout(()=>pt.remove(),600);
+      }
+    }
+    const pop=document.createElement('div'); pop.className='scorepop';
+    pop.textContent='+'+gained;
+    pop.style.left=((cx/hit.size+.5)/N*100)+'%';
+    pop.style.top=((cy/hit.size+.5)/N*100)+'%';
+    pop.style.fontSize=(17+Math.min(chain,5)*3)+'px';
+    $('board').appendChild(pop);
+    setTimeout(()=>pop.remove(),850);
     tone(420+chain*90,.12,.045); bounce(chain>=3);
     if(chain>=2)toast(chain+'連鎖！🐾');
     render();
