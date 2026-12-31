@@ -42,7 +42,7 @@ h1{text-align:center;font-size:clamp(16px,4.6vw,24px);line-height:1.15;margin:0;
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8a5a35;display:inline-block;flex:none}
 .stage{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center}
 canvas{
-  width:min(100%,calc((100dvh - 245px)*.6415),390px);height:auto;aspect-ratio:340/530;
+  width:min(100%,calc((100dvh - 245px)*.7075),390px);height:auto;aspect-ratio:375/530;
   max-height:100%;border-radius:18px;background:#fffaf0cc;
   box-shadow:inset 0 0 0 3px #8c6b52,0 8px 24px #6b4a2b22;
   touch-action:none;user-select:none;-webkit-user-select:none;
@@ -78,7 +78,7 @@ canvas{
 @media(max-height:680px){
   main{min-height:520px;gap:5px}
   .card{min-height:44px}
-  canvas{width:min(100%,calc((100dvh - 225px)*.6415),390px)}
+  canvas{width:min(100%,calc((100dvh - 225px)*.7075),390px)}
 }
 
 @media(orientation:landscape) and (max-height:600px){
@@ -90,7 +90,7 @@ canvas{
   }
   .top,.hud,.evolution,.footer{grid-column:1}
   .stage{grid-column:2;grid-row:1/7;align-items:center}
-  canvas{width:min(calc((100dvh - 28px)*.6415),390px)}
+  canvas{width:min(calc((100dvh - 28px)*.7075),390px)}
   .evolution{flex-wrap:wrap;white-space:normal;row-gap:4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -113,7 +113,7 @@ canvas{
   </section>
 
   <section class="stage">
-    <canvas id="game" width="340" height="530" aria-label="たい焼きマージのゲーム画面。左右に動かして離すとたい焼きが落ちます。"></canvas>
+    <canvas id="game" width="375" height="530" aria-label="たい焼きマージのゲーム画面。左右に動かして離すとたい焼きが落ちます。"></canvas>
     <div class="toast" id="toast">おふポメたい焼き、できた。🐾</div>
     <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overTitle">
       <strong id="overTitle">おなかいっぱい</strong>
@@ -123,7 +123,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.14 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.15 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -139,7 +139,7 @@ canvas{
 (() => {
 'use strict';
 
-const W = 340, H = 530, WALL = 10, FLOOR = H - 10, LINE_Y = 122, DROP_Y = 70;
+const W = 375, H = 530, WALL = 10, FLOOR = H - 10, LINE_Y = 122, DROP_Y = 70;
 const LEVELS = [
   {name:'ひとくち', r:19,  body:'#ffe3ae', dark:'#b97a3c', score:10},
   {name:'ミニ',     r:26,  body:'#ffd18a', dark:'#a9652e', score:25},
