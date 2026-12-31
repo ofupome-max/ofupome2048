@@ -35,7 +35,7 @@ h1{text-align:center;font-size:clamp(20px,5.8vw,31px);line-height:1.15;margin:0;
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8a5a35;display:inline-block;flex:none}
 .stage{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center}
 canvas{
-  width:min(100%,calc((100dvh - 245px)*.68),400px);height:auto;aspect-ratio:340/500;
+  width:min(100%,calc((100dvh - 245px)*.6415),390px);height:auto;aspect-ratio:340/530;
   max-height:100%;border-radius:18px;background:#fffaf0cc;
   box-shadow:inset 0 0 0 3px #8c6b52,0 8px 24px #6b4a2b22;
   touch-action:none;user-select:none;-webkit-user-select:none;
@@ -64,7 +64,7 @@ canvas{
 @media(max-height:680px){
   main{min-height:520px;gap:5px}
   .card{min-height:44px}
-  canvas{width:min(100%,calc((100dvh - 220px)*.68),400px)}
+  canvas{width:min(100%,calc((100dvh - 220px)*.6415),390px)}
   .evolution{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -85,7 +85,7 @@ canvas{
   </section>
 
   <section class="stage">
-    <canvas id="game" width="340" height="500" aria-label="たい焼きマージのゲーム画面。左右に動かして離すとたい焼きが落ちます。"></canvas>
+    <canvas id="game" width="340" height="530" aria-label="たい焼きマージのゲーム画面。左右に動かして離すとたい焼きが落ちます。"></canvas>
     <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overTitle">
       <strong id="overTitle">おなかいっぱい</strong>
       <p id="overText">きょうは、ここまで。</p>
@@ -99,7 +99,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.2.2 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -115,17 +115,17 @@ canvas{
 (() => {
 'use strict';
 
-const W = 340, H = 500, WALL = 10, FLOOR = H - 10, LINE_Y = 122, DROP_Y = 70;
+const W = 340, H = 530, WALL = 10, FLOOR = H - 10, LINE_Y = 122, DROP_Y = 70;
 const LEVELS = [
-  {name:'ひとくち', r:20,  body:'#ffe3ae', dark:'#b97a3c', score:10},
-  {name:'ミニ',     r:28,  body:'#ffd18a', dark:'#a9652e', score:25},
-  {name:'あんこ',   r:37,  body:'#f4ad62', dark:'#8f4f27', score:45},
-  {name:'カスタード',r:48, body:'#f7c948', dark:'#9a641f', score:70},
-  {name:'抹茶',     r:60,  body:'#a9bd72', dark:'#5f7139', score:100},
-  {name:'いちご',   r:74,  body:'#f2a0a7', dark:'#a64d5b', score:140},
-  {name:'チョコ',   r:91,  body:'#9a6748', dark:'#5b3825', score:190},
-  {name:'特製',     r:110,  body:'#e88b4a', dark:'#8f4a20', score:250},
-  {name:'おふポメ', r:130, body:'#fff0d2', dark:'#8a5a35', score:320},
+  {name:'ひとくち', r:19,  body:'#ffe3ae', dark:'#b97a3c', score:10},
+  {name:'ミニ',     r:26,  body:'#ffd18a', dark:'#a9652e', score:25},
+  {name:'あんこ',   r:34,  body:'#f4ad62', dark:'#8f4f27', score:45},
+  {name:'カスタード',r:44, body:'#f7c948', dark:'#9a641f', score:70},
+  {name:'抹茶',     r:55,  body:'#a9bd72', dark:'#5f7139', score:100},
+  {name:'いちご',   r:68,  body:'#f2a0a7', dark:'#a64d5b', score:140},
+  {name:'チョコ',   r:82,  body:'#9a6748', dark:'#5b3825', score:190},
+  {name:'特製',     r:98,  body:'#e88b4a', dark:'#8f4a20', score:250},
+  {name:'おふポメ', r:114, body:'#fff0d2', dark:'#8a5a35', score:320},
 ];
 const MESSAGES = [
   'きょうも、おふ。',
@@ -149,7 +149,7 @@ let dragging = false, messageIndex = 0;
 
 function pickLevel(){
   const n = Math.random();
-  return n < .30 ? 0 : n < .65 ? 1 : n < .90 ? 2 : 3;
+  return n < .35 ? 0 : n < .70 ? 1 : n < .92 ? 2 : 3;
 }
 function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 function now(){ return performance.now(); }
