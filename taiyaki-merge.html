@@ -124,7 +124,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.19 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.20 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -606,9 +606,6 @@ $('shareBtn').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(text+' '+shareUrl);$('shareBtn').textContent='コピーしたよ🐾';}
     catch(e){$('shareBtn').textContent='共有できんかった';}
   }
-});}
-    else{await navigator.clipboard.writeText(text+' '+shareUrl);$('shareBtn').textContent='コピーしたよ🐾';}
-  }catch(e){}
 });
 })();
 
