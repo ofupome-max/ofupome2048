@@ -111,7 +111,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.2 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.3 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -342,11 +342,9 @@ function physics(dt){
 }
 function checkGameOver(dt){
   if(over) return;
-  const danger = bodies.some(b =>
-    now()-b.born>1800 && b.y-b.r<LINE_Y && Math.hypot(b.vx,b.vy)<115
-  );
-  overTimer = danger ? overTimer+dt : Math.max(0,overTimer-dt*1.8);
-  if(overTimer>2){
+  const danger = bodies.some(b => b.y-b.r<LINE_Y);
+  overTimer = danger ? overTimer+dt : 0;
+  if(overTimer>3){
     over=true;
     if(score>best){ best=score; store.set('taiyaki-merge-best-v02',String(best)); }
     $('overText').textContent=`スコア ${score}。きょうは、ここまで。`;
@@ -409,7 +407,7 @@ function draw(){
   ctx.fillStyle='#8c6b5214';
   for(let y=150;y<H;y+=86) ctx.fillRect(WALL,y,W-WALL*2,3);
   // danger line
-  const dangerRatio=clamp(overTimer/2,0,1);
+  const dangerRatio=clamp(overTimer/3,0,1);
   ctx.strokeStyle=dangerRatio>0 ? `rgba(201,74,52,${.45+dangerRatio*.55})` : '#c98a5b88';
   ctx.lineWidth=dangerRatio>0?3:2; ctx.setLineDash([7,7]);
   ctx.beginPath(); ctx.moveTo(WALL,LINE_Y); ctx.lineTo(W-WALL,LINE_Y); ctx.stroke();
