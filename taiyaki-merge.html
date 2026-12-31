@@ -66,6 +66,19 @@ canvas{
   .card{min-height:44px}
   canvas{width:min(100%,calc((100dvh - 265px)*.6415),390px)}
 }
+
+@media(orientation:landscape) and (max-height:600px){
+  main{
+    width:min(100%,920px);min-height:0;
+    display:grid;grid-template-columns:minmax(230px,1fr) auto;
+    grid-template-rows:auto auto 1fr auto auto auto;
+    column-gap:18px;align-content:center;
+  }
+  .top,.hud,.bottom,.evolution,.footer{grid-column:1}
+  .stage{grid-column:2;grid-row:1/7;align-items:center}
+  canvas{width:min(calc((100dvh - 28px)*.6415),390px)}
+  .evolution{flex-wrap:wrap;white-space:normal;row-gap:4px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -98,7 +111,7 @@ canvas{
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.1 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.3.2 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
