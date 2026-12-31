@@ -107,11 +107,10 @@ canvas{
 
   <section class="bottom">
     <div class="msg" id="msg" aria-live="polite">左右に動かして、離すと落ちるよ。</div>
-    <button class="undo" id="undo" disabled>↶ 1手戻す</button>
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.1 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.2 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -168,6 +167,7 @@ const store = {
 let bodies = [], particles = [], score = 0, best = Number(store.get('taiyaki-merge-best-v02')) || 0;
 let current = pickLevel(), next = pickLevel(), aimX = W / 2;
 let canDropAt = 0, over = false, overTimer = 0, chain = 0, lastMergeAt = -9999;
+let lastLandTone = 0;
 let previous = null, sound = store.get('taiyaki-merge-sound') === 'true', audio = null;
 let dragging = false, messageIndex = 0;
 
@@ -183,7 +183,6 @@ function updateHud(){
   $('best').textContent = best;
   $('nextName').textContent = LEVELS[next].name;
   $('nextDot').style.background = LEVELS[next].body;
-  $('undo').disabled = !previous || over;
 }
 function soundUI(){
   $('sound').textContent = sound ? '♫' : '♩̸';
@@ -293,19 +292,15 @@ function physics(dt){
     b.vx *= Math.pow(.12,dt);
     b.vy *= Math.pow(.55,dt);
     b.x += b.vx*dt; b.y += b.vy*dt;
-    if(Math.hypot(b.vx,b.vy)>55){
-      b.angle += b.va*dt + b.vx*dt/Math.max(28,b.r)*.35;
-    }else{
-      b.va = 0;
+    if(b.vy>140 || Math.abs(b.vx)>120){
+      b.angle += clamp(b.vx,-170,170)*dt/Math.max(28,b.r)*.35;
     }
-    b.va *= Math.pow(.02,dt);
-    b.va = clamp(b.va,-1.2,1.2);
-    if(Math.abs(b.va)<.01) b.va=0;
-    if(b.x < WALL+b.r){ b.x=WALL+b.r; b.vx=Math.abs(b.vx)*.28; b.va+=b.vy*.0007; }
-    if(b.x > W-WALL-b.r){ b.x=W-WALL-b.r; b.vx=-Math.abs(b.vx)*.28; b.va-=b.vy*.0007; }
+    b.va = 0;
+    if(b.x < WALL+b.r){ b.x=WALL+b.r; b.vx=Math.abs(b.vx)*.28; }
+    if(b.x > W-WALL-b.r){ b.x=W-WALL-b.r; b.vx=-Math.abs(b.vx)*.28; }
     if(b.y > FLOOR-b.r){
       b.y=FLOOR-b.r;
-      if(Math.abs(b.vy)>55) tone(150,.035,.012,'sine');
+      if(Math.abs(b.vy)>190 && now()-lastLandTone>200){ lastLandTone=now(); tone(150,.03,.006,'sine'); }
       b.vy = Math.abs(b.vy)>80 ? -Math.abs(b.vy)*.16 : 0;
       b.vx *= Math.pow(.015,dt);
     }
@@ -347,7 +342,7 @@ function physics(dt){
           const tx=-ny, ty=nx, vt=rvx*tx+rvy*ty;
           a.vx+=tx*vt*.018; a.vy+=ty*vt*.018;
           b.vx-=tx*vt*.018; b.vy-=ty*vt*.018;
-          a.va-=vt*.00045; b.va+=vt*.00045;
+          
         }
       }
     }
@@ -511,12 +506,6 @@ $('newDialog').addEventListener('close',()=>{
 });
 $('new').onclick=()=>newGame();
 $('again').onclick=()=>newGame(true);
-$('undo').onclick=()=>{
-  if(!previous) return;
-  restore(previous); previous=null;
-  setMessage('1手戻したよ。');
-  updateHud();
-};
 $('sound').onclick=()=>{
   sound=!sound;
   store.set('taiyaki-merge-sound',String(sound));
