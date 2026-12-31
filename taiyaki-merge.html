@@ -52,6 +52,7 @@ canvas{
   background:#fff8edf2;border:2px solid #d8b98f;border-radius:18px;padding:20px;
   text-align:center;box-shadow:0 12px 32px #52382b33;display:none;z-index:3;
 }
+.share-btn{margin-top:10px;background:#fff;color:#8f4a20;border:2px solid #d9a05b;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:800;cursor:pointer}
 .overlay.show{display:block}
 .toast{
   position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);
@@ -118,12 +119,12 @@ canvas{
     <div class="overlay" id="overlay" role="dialog" aria-modal="false" aria-labelledby="overTitle">
       <strong id="overTitle">おなかいっぱい</strong>
       <p id="overText">きょうは、ここまで。</p>
-      <button class="primary" id="again">もう一度</button>
+      <button class="primary" id="again">もう一度</button><br><button class="share-btn" id="shareBtn">スコアを共有</button>
     </div>
   </section>
 
   <div class="evolution" id="evolution" aria-label="たい焼きの進化"></div>
-  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.16 試作　© OfuPome</div>
+  <div class="footer">おふポメ たい焼きマージ Web Ver.0.4.17 試作　© OfuPome</div>
 </main>
 
 <dialog class="dialog" id="newDialog">
@@ -594,6 +595,15 @@ window.addEventListener('resize',resize);
 resize(); soundUI(); updateHud();
 requestAnimationFrame(frame);
 })();
+
+$('shareBtn').addEventListener('click',async()=>{
+  const text='たい焼きマージで'+score+'点だったよ。🐾';
+  const shareUrl='https://ofupome-max.github.io/ofupome2048/taiyaki-merge.html';
+  try{
+    if(navigator.share){await navigator.share({text,url:shareUrl});}
+    else{await navigator.clipboard.writeText(text+' '+shareUrl);$('shareBtn').textContent='コピーしたよ🐾';}
+  }catch(e){}
+});
 </script>
 </body>
 </html>
